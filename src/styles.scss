@@ -1,0 +1,389 @@
+/* Global Styles for MirrorPrompt Studio */
+
+// Import Angular Material prebuilt theme (referenced in angular.json)
+@use '@angular/material' as mat;
+
+// Mirror Thinking Dark Tokens
+:root {
+  // Base neutral scale (cool graphite, no pure black)
+  --neutral-0: #0a0d12;
+  --neutral-1: #0f131a;
+  --neutral-2: #141a22;
+  --neutral-3: #1a212b;
+  --neutral-4: #202936;
+  --neutral-5: #283344;
+  --neutral-6: #324055;
+
+  // Elevation by color
+  --surface-0: var(--neutral-1);
+  --surface-1: var(--neutral-2);
+  --surface-2: var(--neutral-3);
+  --surface-3: var(--neutral-4);
+  --surface-4: var(--neutral-5);
+
+  // Legacy aliases used by existing components
+  --bg-primary: var(--surface-0);
+  --bg-secondary: var(--surface-1);
+  --bg-card: var(--surface-2);
+  --bg-hover: var(--surface-3);
+
+  // Mirror accent palette
+  --primary-color: #43c2f5;
+  --primary-dark: #2f9fe0;
+  --secondary-color: #8782f2;
+  --accent-color: #7fe3b3;
+  --warn-color: #f1a5a5;
+
+  // Text hierarchy
+  --text-primary: #eef3fb;
+  --text-secondary: #b7c2d4;
+  --text-muted: #8c98ad;
+  --text-disabled: #556174;
+
+  // Borders and focus
+  --border-color: #304055;
+  --border-light: #425772;
+  --border-focus: #6fd8ff;
+
+  // Semantic feedback colors tuned for dark surfaces
+  --success: #7fe3b3;
+  --warning: #f3c97a;
+  --error: #f1a5a5;
+  --info: #9ed8ff;
+  --success-bg: #10251d;
+  --warning-bg: #2a2113;
+  --error-bg: #2b171a;
+  --info-bg: #13222d;
+
+  // Typography
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Manrope', 'Inter', sans-serif;
+
+  // Radius, shadows and focus ring
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.32);
+  --focus-ring: 0 0 0 1px var(--border-focus), 0 0 0 4px rgba(111, 216, 255, 0.16);
+
+  // Motion
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration-medium: 220ms;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a,
+button,
+input,
+textarea,
+select,
+[role='button'] {
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+// ======== Scrollbar ========
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+  &:hover {
+    background: var(--border-light);
+  }
+}
+
+// ======== Angular Material Overrides (Dark Theme) ========
+.mat-mdc-card {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.mat-mdc-form-field {
+  .mat-mdc-text-field-wrapper {
+    background-color: var(--bg-secondary) !important;
+    border-radius: var(--radius-sm) !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--border-color) !important;
+  }
+
+  &:hover {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--border-light) !important;
+    }
+  }
+
+  &.mat-focused {
+    .mat-mdc-text-field-wrapper {
+      background-color: var(--bg-hover) !important;
+    }
+
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--border-focus) !important;
+      border-width: 1px !important;
+    }
+  }
+
+  .mat-mdc-input-element {
+    color: var(--text-primary) !important;
+    caret-color: var(--border-focus) !important;
+  }
+
+  .mat-mdc-input-element::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1;
+  }
+
+  label {
+    color: var(--text-secondary) !important;
+  }
+
+  &.mat-focused label {
+    color: var(--info) !important;
+  }
+
+  .mat-mdc-form-field-error {
+    color: var(--error) !important;
+  }
+}
+
+.mat-mdc-select-panel,
+.mat-autocomplete-panel {
+  background-color: var(--surface-4) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.mat-mdc-option {
+  color: var(--text-primary) !important;
+  &:hover {
+    background-color: var(--bg-hover) !important;
+  }
+}
+
+.mat-mdc-snack-bar-container {
+  background-color: var(--surface-4) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.mat-mdc-chip {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.mat-mdc-tooltip {
+  background-color: var(--surface-4) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.mat-mdc-raised-button.mat-primary {
+  background-color: var(--primary-color) !important;
+  color: #081018 !important;
+}
+
+.mat-mdc-raised-button.mat-primary:hover {
+  background-color: #57ccfa !important;
+}
+
+.mat-mdc-outlined-button {
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary) !important;
+}
+
+.mat-mdc-outlined-button:hover {
+  border-color: var(--border-light) !important;
+  background-color: var(--bg-hover) !important;
+}
+
+// ======== Utility classes ========
+.text-primary { color: var(--primary-color) !important; }
+.text-success { color: var(--success) !important; }
+.text-warning { color: var(--warning) !important; }
+.text-error { color: var(--error) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.text-secondary { color: var(--text-secondary) !important; }
+
+.surface-0 { background: var(--surface-0) !important; }
+.surface-1 { background: var(--surface-1) !important; }
+.surface-2 { background: var(--surface-2) !important; }
+.surface-3 { background: var(--surface-3) !important; }
+.surface-4 { background: var(--surface-4) !important; }
+
+.bg-primary { background-color: var(--bg-primary) !important; }
+.bg-card { background-color: var(--bg-card) !important; }
+
+.font-mono { font-family: var(--font-mono) !important; }
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+
+// ======== Custom Components ========
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+
+  &.badge-primary { background: rgba(67, 194, 245, 0.16); color: #bdeaff; }
+  &.badge-success { background: rgba(127, 227, 179, 0.16); color: var(--success); }
+  &.badge-warning { background: rgba(243, 201, 122, 0.18); color: var(--warning); }
+  &.badge-danger { background: rgba(241, 165, 165, 0.16); color: var(--error); }
+  &.badge-info { background: rgba(158, 216, 255, 0.16); color: var(--info); }
+  &.badge-muted { background: rgba(140, 152, 173, 0.16); color: var(--text-secondary); }
+}
+
+.prompt-text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// ======== Animations ========
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+.animate-pulse { animation: pulse 1.5s ease-in-out infinite; }
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-slide-in { animation: slideInLeft 0.3s ease-out; }
+
+// ======== Loading states ========
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--surface-4) 50%, var(--bg-secondary) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.9s infinite;
+  border-radius: var(--radius-sm);
+}
+
+// ======== Shared page-level loading ========
+.loading-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 16px;
+  color: var(--text-secondary);
+}
+
+.spinner-large {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

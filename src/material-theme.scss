@@ -1,0 +1,40 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$mirror-primary: mat.define-palette(mat.$blue-grey-palette, 300, 200, 500);
+$mirror-accent: mat.define-palette(mat.$cyan-palette, 300, 100, 500);
+$mirror-warn: mat.define-palette(mat.$red-palette, 300);
+
+$mirror-typography: mat.define-typography-config(
+  $font-family: 'Manrope, Inter, sans-serif',
+);
+
+$mirror-theme: mat.define-dark-theme((
+  color: (
+    primary: $mirror-primary,
+    accent: $mirror-accent,
+    warn: $mirror-warn,
+  ),
+  typography: $mirror-typography,
+  density: 0,
+));
+
+@include mat.core-theme($mirror-theme);
+@include mat.button-theme($mirror-theme);
+@include mat.icon-theme($mirror-theme);
+@include mat.form-field-theme($mirror-theme);
+@include mat.input-theme($mirror-theme);
+@include mat.select-theme($mirror-theme);
+@include mat.tooltip-theme($mirror-theme);
+@include mat.snack-bar-theme($mirror-theme);
+@include mat.progress-bar-theme($mirror-theme);
+@include mat.progress-spinner-theme($mirror-theme);
+@include mat.divider-theme($mirror-theme);
+@include mat.option-theme($mirror-theme);
+@include mat.autocomplete-theme($mirror-theme);
+@include mat.menu-theme($mirror-theme);
+@include mat.chips-theme($mirror-theme);
+@include mat.badge-theme($mirror-theme);
+@include mat.card-theme($mirror-theme);
+@include mat.tabs-theme($mirror-theme);

@@ -1,0 +1,25 @@
+<div class="app-shell">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🪞</span>
+      <span class="logo-text">MirrorPrompt</span>
+      <span class="logo-sub">Studio</span>
+    </div>
+    <div class="sidebar-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item" matTooltip="Dashboard">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/sessions/new" routerLinkActive="active" class="nav-item" matTooltip="New Session">
+        <mat-icon>add_circle_outline</mat-icon>
+        <span>New Session</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <span class="version-badge">v1.0.0</span>
+    </div>
+  </nav>
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

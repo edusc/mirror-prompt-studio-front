@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+
+# angular cache
+.angular/
+
+# tooling
+.idea/
+.vscode/
+
+# test outputs
+coverage/

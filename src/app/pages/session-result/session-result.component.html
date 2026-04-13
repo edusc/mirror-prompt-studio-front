@@ -1,0 +1,157 @@
+<div class="result-page" *ngIf="session">
+  <!-- Header -->
+  <div class="result-header">
+    <div class="header-left">
+      <a [routerLink]="['/sessions', session.id, 'run']" mat-icon-button>
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <div>
+        <div class="success-label">
+          <mat-icon>auto_awesome</mat-icon>
+          Session Completed
+        </div>
+        <h1>{{ session.title }}</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="exportJson()">
+        <mat-icon>download</mat-icon>
+        Export JSON
+      </button>
+      <button mat-stroked-button (click)="exportText()">
+        <mat-icon>text_snippet</mat-icon>
+        Export Text
+      </button>
+      <a routerLink="/" mat-raised-button color="primary">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat">
+      <mat-icon>loop</mat-icon>
+      <span>{{ session.maxIterations }} iterations</span>
+    </div>
+    <div class="stat">
+      <mat-icon>groups</mat-icon>
+      <span>{{ session.personas.length }} personas</span>
+    </div>
+    <div class="stat">
+      <mat-icon>lightbulb</mat-icon>
+      <span>{{ insights.length }} insights</span>
+    </div>
+    <div class="stat">
+      <mat-icon>track_changes</mat-icon>
+      <span>{{ session.focusArea }} focus</span>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="result-layout">
+    <!-- Left: Final Prompt -->
+    <div class="prompt-comparison">
+      <div class="prompt-section">
+        <div class="prompt-label">
+          <span class="label-badge original">Original</span>
+          <h2>Initial Prompt</h2>
+        </div>
+        <div class="prompt-box original-prompt">{{ session.initialPrompt }}</div>
+      </div>
+
+      <div class="evolution-arrow">
+        <div class="arrow-line"></div>
+        <mat-icon class="arrow-icon">arrow_downward</mat-icon>
+        <div class="arrow-label">{{ session.maxIterations }} iterations of refinement</div>
+        <div class="arrow-line"></div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-label">
+          <span class="label-badge refined">Refined</span>
+          <h2>Final Prompt</h2>
+          <button mat-icon-button (click)="copyPrompt()" matTooltip="Copy to clipboard">
+            <mat-icon>content_copy</mat-icon>
+          </button>
+        </div>
+        <div class="prompt-box final-prompt">{{ session.finalPrompt }}</div>
+      </div>
+
+      <!-- Prompt versions timeline -->
+      <div class="versions-section" *ngIf="session.promptVersions?.length > 0">
+        <h3 class="versions-title">Evolution Timeline</h3>
+        <div class="versions-timeline">
+          <div class="version-point" *ngFor="let v of session.promptVersions; let i = index">
+            <div class="version-node">
+              <div class="node-circle">{{ v.iteration }}</div>
+              <div class="version-content">
+                <div class="version-label">Iteration {{ v.iteration }}</div>
+                <p class="version-text">{{ v.prompt | slice:0:150 }}{{ v.prompt?.length > 150 ? '...' : '' }}</p>
+              </div>
+            </div>
+            <div class="connector" *ngIf="i < session.promptVersions.length - 1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Insights -->
+    <div class="insights-panel">
+      <div class="insights-header">
+        <h2>Key Insights</h2>
+        <span class="insights-count">{{ insights.length }} total</span>
+      </div>
+
+      <div class="insights-filter">
+        <button
+          class="filter-btn"
+          [class.active]="activeFilter === 'all'"
+          (click)="setFilter('all')"
+        >All</button>
+        <button
+          class="filter-btn"
+          *ngFor="let cat of uniqueCategories"
+          [class.active]="activeFilter === cat"
+          (click)="setFilter(cat)"
+        >{{ getCategoryLabel(cat) }}</button>
+      </div>
+
+      <div class="insights-list">
+        <div
+          class="insight-card"
+          *ngFor="let insight of filteredInsights"
+          [style.border-left-color]="getCategoryColor(insight.category)"
+        >
+          <div class="insight-meta">
+            <mat-icon [style.color]="getCategoryColor(insight.category)">
+              {{ getCategoryIcon(insight.category) }}
+            </mat-icon>
+            <span class="insight-category">{{ getCategoryLabel(insight.category) }}</span>
+            <div class="score-bar">
+              <div
+                class="score-fill"
+                [style.width.%]="insight.relevanceScore * 100"
+                [style.background]="getScoreColor(insight.relevanceScore)"
+              ></div>
+            </div>
+            <span class="score-label">{{ (insight.relevanceScore * 100).toFixed(0) }}%</span>
+          </div>
+          <p class="insight-content">{{ insight.content }}</p>
+          <div class="insight-footer" *ngIf="insight.sourcePersona || insight.tags?.length">
+            <span class="source" *ngIf="insight.sourcePersona">
+              <mat-icon>person</mat-icon>{{ insight.sourcePersona }}
+            </span>
+            <span class="tag" *ngFor="let tag of insight.tags">{{ tag }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-page" *ngIf="!session && loading">
+  <div class="spinner-large"></div>
+  <p>Loading results...</p>
+</div>

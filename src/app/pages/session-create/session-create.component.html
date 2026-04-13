@@ -1,0 +1,162 @@
+<div class="create-page">
+  <div class="page-header">
+    <a routerLink="/" mat-icon-button>
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div>
+      <h1>New Refinement Session</h1>
+      <p>Set up your prompt and select personas for the debate</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="create-form">
+    <!-- Step 1: Prompt -->
+    <div class="form-section">
+      <div class="section-label">
+        <span class="step-badge">1</span>
+        <span>Your Prompt</span>
+      </div>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Session Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g. Refine REST API design prompt" />
+        <mat-error *ngIf="form.get('title')?.hasError('required')">Title is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full prompt-field">
+        <mat-label>Initial Prompt</mat-label>
+        <textarea
+          matInput
+          formControlName="initialPrompt"
+          rows="6"
+          placeholder="Enter the prompt you want to refine... Be as detailed as possible about what you're trying to achieve."
+        ></textarea>
+        <mat-hint>{{ form.get('initialPrompt')?.value?.length || 0 }} characters</mat-hint>
+        <mat-error *ngIf="form.get('initialPrompt')?.hasError('required')">Prompt is required</mat-error>
+        <mat-error *ngIf="form.get('initialPrompt')?.hasError('minlength')">
+          Prompt must be at least 10 characters
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <hr class="section-divider" />
+
+    <!-- Step 2: Personas -->
+    <div class="form-section">
+      <div class="section-label">
+        <span class="step-badge">2</span>
+        <span>Select Personas</span>
+        <span class="section-hint">{{ selectedPersonas.length }} selected (min 1, max 6)</span>
+      </div>
+
+      <div class="loading-personas" *ngIf="loadingPersonas">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Loading personas...</span>
+      </div>
+
+      <div class="personas-grid" *ngIf="!loadingPersonas">
+        <div
+          class="persona-card"
+          *ngFor="let persona of personas"
+          [class.selected]="isSelected(persona.id)"
+          (click)="togglePersona(persona)"
+        >
+          <div class="persona-avatar-lg" [style.background]="persona.avatarColor">
+            {{ persona.name[0] }}
+          </div>
+          <div class="persona-info">
+            <div class="persona-name">{{ persona.name }}</div>
+            <div class="persona-role">{{ roleLabels[persona.role] || persona.role }}</div>
+            <div class="persona-tags">
+              <span class="tag">{{ focusLabels[persona.focusArea] }}</span>
+              <span class="tag" [class]="'criticality-' + persona.criticalityLevel">
+                {{ persona.criticalityLevel }}
+              </span>
+            </div>
+          </div>
+          <div class="check-icon" *ngIf="isSelected(persona.id)">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-personas" *ngIf="!loadingPersonas && personas.length === 0">
+        <mat-icon>warning</mat-icon>
+        <span>No personas found. </span>
+        <button type="button" mat-button color="primary" (click)="seedPersonas()">
+          Load default personas
+        </button>
+      </div>
+    </div>
+
+    <hr class="section-divider" />
+
+    <!-- Step 3: Configuration -->
+    <div class="form-section">
+      <div class="section-label">
+        <span class="step-badge">3</span>
+        <span>Session Configuration</span>
+      </div>
+
+      <div class="config-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Mode</mat-label>
+          <mat-select formControlName="mode">
+            <mat-option value="quick">⚡ Quick (1-2 iterations)</mat-option>
+            <mat-option value="standard">🎯 Standard (3 iterations)</mat-option>
+            <mat-option value="deep">🔬 Deep Analysis (5 iterations)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Focus Area</mat-label>
+          <mat-select formControlName="focusArea">
+            <mat-option value="technical">💻 Technical</mat-option>
+            <mat-option value="product">📦 Product</mat-option>
+            <mat-option value="ux">🎨 UX/Design</mat-option>
+            <mat-option value="architecture">🏗️ Architecture</mat-option>
+            <mat-option value="security">🔒 Security</mat-option>
+            <mat-option value="business">💼 Business</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Criticality Level</mat-label>
+          <mat-select formControlName="criticalityLevel">
+            <mat-option value="low">😊 Low — Supportive</mat-option>
+            <mat-option value="medium">🤔 Medium — Balanced</mat-option>
+            <mat-option value="high">🔥 High — Critical</mat-option>
+            <mat-option value="extreme">💀 Extreme — Ruthless</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Max Iterations</mat-label>
+          <mat-select formControlName="maxIterations">
+            <mat-option [value]="1">1 iteration</mat-option>
+            <mat-option [value]="2">2 iterations</mat-option>
+            <mat-option [value]="3">3 iterations (recommended)</mat-option>
+            <mat-option [value]="4">4 iterations</mat-option>
+            <mat-option [value]="5">5 iterations</mat-option>
+            <mat-option [value]="7">7 iterations</mat-option>
+            <mat-option [value]="10">10 iterations (deep)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/" mat-stroked-button>Cancel</a>
+      <button
+        type="submit"
+        mat-raised-button
+        color="primary"
+        [disabled]="form.invalid || selectedPersonas.length === 0 || submitting"
+      >
+        <div class="spinner spinner-sm" *ngIf="submitting" aria-hidden="true"></div>
+        <mat-icon *ngIf="!submitting">play_arrow</mat-icon>
+        {{ submitting ? 'Creating...' : 'Create & Start Session' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,92 @@
+<div class="home-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🪞 MirrorPrompt Studio</h1>
+      <p class="page-subtitle">Refine prompts through structured multi-persona debates</p>
+    </div>
+    <a routerLink="/sessions/new" mat-raised-button color="primary" class="new-btn">
+      <mat-icon>add</mat-icon>
+      New Session
+    </a>
+  </div>
+
+  <div class="stats-row" *ngIf="sessions.length > 0">
+    <div class="stat-card">
+      <div class="stat-number">{{ sessions.length }}</div>
+      <div class="stat-label">Total Sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ completedCount }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ runningCount }}</div>
+      <div class="stat-label">Running</div>
+    </div>
+  </div>
+
+  <div class="sessions-section">
+    <div class="section-header">
+      <h2>Recent Sessions</h2>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Loading sessions...</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && sessions.length === 0">
+      <div class="empty-icon">🧪</div>
+      <h3>No sessions yet</h3>
+      <p>Create your first session to start refining prompts with AI personas</p>
+      <a routerLink="/sessions/new" mat-raised-button color="primary">
+        <mat-icon>add</mat-icon>
+        Create First Session
+      </a>
+    </div>
+
+    <div class="sessions-grid" *ngIf="!loading && sessions.length > 0">
+      <div class="session-card" *ngFor="let session of sessions" [routerLink]="['/sessions', session.id, 'run']">
+        <div class="session-card-header">
+          <div class="session-status-dot" [class]="'status-' + session.status"></div>
+          <span class="session-badge" [class]="'badge-' + session.status">
+            {{ statusLabels[session.status] }}
+          </span>
+          <span class="session-mode">{{ session.mode }}</span>
+          <button
+            type="button"
+            class="rerun-button"
+            mat-icon-button
+            [disabled]="!canRerun(session) || rerunningSessionIds.has(session.id)"
+            [matTooltip]="session.status === 'running' ? 'Session already running' : 'Run again'"
+            (click)="rerunSession($event, session)">
+            <mat-icon>{{ rerunningSessionIds.has(session.id) ? 'hourglass_top' : 'refresh' }}</mat-icon>
+          </button>
+        </div>
+        <h3 class="session-title">{{ session.title }}</h3>
+        <p class="session-prompt">{{ session.initialPrompt | slice:0:120 }}{{ session.initialPrompt.length > 120 ? '...' : '' }}</p>
+        <div class="session-footer">
+          <div class="persona-avatars">
+            <div
+              class="persona-avatar"
+              *ngFor="let persona of session.personas | slice:0:4"
+              [style.background]="persona.avatarColor"
+              [matTooltip]="persona.name">
+              {{ persona.name[0] }}
+            </div>
+            <div class="persona-avatar more" *ngIf="session.personas.length > 4">
+              +{{ session.personas.length - 4 }}
+            </div>
+          </div>
+          <div class="session-meta">
+            <span>
+              <mat-icon>loop</mat-icon>
+              {{ session.currentIteration }}/{{ session.maxIterations }}
+            </span>
+            <span>{{ session.createdAt | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

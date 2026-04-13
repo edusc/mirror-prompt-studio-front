@@ -1,0 +1,163 @@
+<div class="run-page" *ngIf="session">
+  <!-- Header -->
+  <div class="run-header">
+    <div class="header-left">
+      <a routerLink="/" mat-icon-button>
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      <div>
+        <h1>{{ session.title }}</h1>
+        <div class="run-status">
+          <div class="status-dot" [class]="'status-' + session.status"></div>
+          <span>{{ session.status | titlecase }}</span>
+          <span class="sep">•</span>
+          <span>{{ session.personas.length }} personas</span>
+          <span class="sep">•</span>
+          <span>{{ session.focusArea }} focus</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <a
+        *ngIf="session.status === 'completed'"
+        [routerLink]="['/sessions', session.id, 'result']"
+        mat-raised-button
+        color="primary">
+        <mat-icon>auto_awesome</mat-icon>
+        View Final Result
+      </a>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar-container">
+    <div class="progress-info">
+      <span>Iteration {{ session.currentIteration }} of {{ session.maxIterations }}</span>
+      <span class="current-activity">{{ currentActivity }}</span>
+    </div>
+    <mat-progress-bar
+      mode="determinate"
+      [value]="progressPercent"
+      [color]="session.status === 'completed' ? 'accent' : 'primary'"
+    ></mat-progress-bar>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="run-layout">
+    <!-- Chat area -->
+    <div class="chat-area">
+      <!-- Iteration headers + messages -->
+      <div class="iteration-group" *ngFor="let iterNum of iterationNumbers">
+        <div class="iteration-header">
+          <div class="iter-badge">Iteration {{ iterNum }}</div>
+          <div class="iter-line"></div>
+        </div>
+        <div
+          class="message-bubble animate-fade-in"
+          *ngFor="let msg of getMessagesForIteration(iterNum)"
+          [class.is-new]="msg.isNew"
+        >
+          <div class="message-avatar" [style.background]="msg.personaColor">
+            {{ msg.personaName[0] }}
+          </div>
+          <div class="message-body">
+            <div class="message-header">
+              <span class="persona-name">{{ msg.personaName }}</span>
+              <span class="message-type-badge">
+                <mat-icon>{{ getTypeIcon(msg.type) }}</mat-icon>
+                {{ msg.type }}
+              </span>
+              <span class="message-time">{{ msg.timestamp | date:'HH:mm:ss' }}</span>
+            </div>
+            <div class="message-content">{{ msg.content }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div class="thinking-state" *ngIf="session.status === 'running'">
+        <div class="thinking-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span>{{ currentActivity || 'Processing...' }}</span>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-chat" *ngIf="messages.length === 0 && session.status === 'pending'">
+        <mat-icon>hourglass_empty</mat-icon>
+        <p>Session is starting...</p>
+      </div>
+    </div>
+
+    <!-- Sidebar: Personas + Insights -->
+    <div class="run-sidebar">
+      <!-- Personas panel -->
+      <div class="sidebar-panel">
+        <div class="panel-header">
+          <mat-icon>groups</mat-icon>
+          <span>Personas</span>
+        </div>
+        <div class="persona-list">
+          <div
+            class="persona-item"
+            *ngFor="let persona of session.personas"
+            [class.is-active]="activePersona === persona.name"
+          >
+            <div class="persona-dot" [style.background]="persona.avatarColor">{{ persona.name[0] }}</div>
+            <div class="persona-details">
+              <div class="persona-name">{{ persona.name }}</div>
+              <div class="persona-focus">{{ persona.focusArea }}</div>
+            </div>
+            <div class="thinking-indicator" *ngIf="activePersona === persona.name">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights panel -->
+      <div class="sidebar-panel insights-panel">
+        <div class="panel-header">
+          <mat-icon>lightbulb</mat-icon>
+          <span>Insights</span>
+          <span class="insight-count">{{ insights.length }}</span>
+        </div>
+        <div class="insights-list" *ngIf="insights.length > 0">
+          <div class="insight-item" *ngFor="let insight of insights | slice:0:20">
+            <div class="insight-header">
+              <mat-icon [style.color]="getCategoryColor(insight.category)">
+                {{ getCategoryIcon(insight.category) }}
+              </mat-icon>
+              <span class="insight-category">{{ getCategoryLabel(insight.category) }}</span>
+              <span class="insight-score">{{ (insight.score * 100).toFixed(0) }}%</span>
+            </div>
+            <p class="insight-content">{{ insight.content }}</p>
+          </div>
+        </div>
+        <div class="no-insights" *ngIf="insights.length === 0">
+          <p>Insights will appear here as the session progresses</p>
+        </div>
+      </div>
+
+      <!-- Prompt evolution -->
+      <div class="sidebar-panel" *ngIf="promptVersions.length > 0">
+        <div class="panel-header">
+          <mat-icon>timeline</mat-icon>
+          <span>Prompt Evolution</span>
+        </div>
+        <div class="prompt-versions">
+          <div class="version-item" *ngFor="let v of promptVersions">
+            <div class="version-badge">v{{ v.iteration }}</div>
+            <p class="version-prompt">{{ v.prompt | slice:0:100 }}{{ v.prompt?.length > 100 ? '...' : '' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading state -->
+<div class="loading-page" *ngIf="!session && loading">
+  <div class="spinner-large"></div>
+  <p>Loading session...</p>
+</div>
